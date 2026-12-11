@@ -1,6 +1,6 @@
 {
   "name": "@cenacle/mobile",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "private": true,
   "description": "Cenacle mobile app (Capacitor) for Android and iOS.",
   "license": "AGPL-3.0-only",
