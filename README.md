@@ -34,7 +34,7 @@ the app works and does not ask for the notification permission. A notification o
 of the server that sent it, and `cenacle://open/<path>[?server=<host>]` links (the desktop
 app's) open a page of a server the app knows.
 
-Status: Android is being finished for the Play Store (1.1). The iOS project has the scaffold only; the app's sign-in is ported
+Status: Android is ready for the Play Store with 1.1. The iOS project has the scaffold only; the app's sign-in is ported
 to it when it is built on macOS.
 
 ## Build an Android debug APK
@@ -49,6 +49,23 @@ pnpm --filter @cenacle/mobile android:debug
 
 Install it with `adb install app-debug.apk` or by opening the file on the phone. Debug builds
 are signed with the Android debug key and are for testing only.
+
+## Release builds and the Play Store
+
+`./gradlew assembleRelease bundleRelease` (in `mobile/android`) builds the minified release
+APK and the bundle for the Play Store. They are signed when `CENACLE_ANDROID_KEYSTORE` (a
+keystore file), `CENACLE_ANDROID_KEYSTORE_PASSWORD` and `CENACLE_ANDROID_KEY_ALIAS` are set,
+and unsigned otherwise; the release pipeline signs with the upload key (job
+`mobile-android`, docs/operations/ci.md). The store listing's texts are in
+`android/fastlane/metadata/android/` (English and Turkish), in the layout the Play Store's
+tools and F-Droid read.
+
+What the app sends, for the Play Console's data safety form: everything goes to the
+organization's server the person adds (sign-in, messages, files, the push subscription) and
+nowhere else; push messages pass through the UnifiedPush distributor the person installed,
+encrypted to keys only the app holds. The app has no analytics, advertising or crash
+reporting, and its permissions are the internet, notifications and a wake lock (from the
+UnifiedPush library).
 
 ## iOS
 

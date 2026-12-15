@@ -1,0 +1,1 @@
+UnifiedPush ile anlık bildirimler, sunucunuzun bir sayfasını açan bağlantılar; uygulama artık kendi oturumuyla giriş yapıyor.

@@ -1,0 +1,1 @@
+Push notifications through UnifiedPush, links that open a page of your server, and the app signs in with a session of its own.

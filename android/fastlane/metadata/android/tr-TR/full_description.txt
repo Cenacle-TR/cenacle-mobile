@@ -1,0 +1,16 @@
+Cenacle, kurumların kendi sunucularında çalıştırdığı açık kaynak bir ekip sohbeti uygulamasıdır. Bu uygulama kurumunuzun Cenacle sunucusuna bağlanır: sunucunun adresini bir kez girin, giriş yapın; uygulama çalışma alanınızı açar.
+
+• Kanallar, doğrudan mesajlar ve yanıt dizileri; bahsetmeler, tepkiler ve sabitlenen mesajlar
+• Mesajlarda ve dosyalarda arama
+• Kurumunuzun kendi sunucusu üzerinden sesli ve görüntülü görüşme
+• Kurumunuzun sunucusunda paylaşılan ve saklanan dosyalar ve görseller
+• Kurumunuzun hesabıyla, iki adımlı doğrulamayla giriş
+• Birden çok sunucu: Ayarlar'dan aralarında geçiş yapabilirsiniz
+
+Uygulama yalnızca eklediğiniz sunucuyla konuşur. Analiz, reklam ya da izleme içermez; cihaz ve bulut yedeklerine hiçbir şey bırakmaz.
+
+Bildirimler: Cenacle anlık bildirimleri Google hizmetleri olmadan, UnifiedPush ile gönderir. Uygulama kapalıyken de bildirim almak için bir UnifiedPush dağıtıcısı (örneğin ntfy) kurun; dağıtıcı yoksa uygulama çalışır ve bildirimleri açıkken gösterir.
+
+Bir Cenacle sunucusunda hesabınız olmalı. Kendi sunucunuzu kurmak için: https://cenacle.com.tr
+
+Kaynak kod (AGPL-3.0): https://github.com/Cenacle-TR/cenacle

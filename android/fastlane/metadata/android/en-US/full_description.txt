@@ -1,0 +1,16 @@
+Cenacle is open-source team chat that organizations run on their own servers. This app connects to your organization's Cenacle server: enter its address once, sign in, and the app opens your workspace.
+
+• Channels, direct messages and threads, with mentions, reactions and pinned messages
+• Search across messages and files
+• Voice and video calls through your organization's own server
+• Files and images, shared and stored on your organization's server
+• Sign-in with your organization's account, with two-step verification
+• Several servers: switch between them from Settings
+
+The app talks only to the server you add. It has no analytics, no advertising and no tracking, and it keeps nothing in device or cloud backups.
+
+Notifications: Cenacle sends push notifications through UnifiedPush, without Google services. Install a UnifiedPush distributor (for example ntfy) to receive them while the app is closed; without one the app works and shows notifications while it is open.
+
+You need an account on a Cenacle server. To run your own, see https://cenacle.com.tr.
+
+Source code (AGPL-3.0): https://github.com/Cenacle-TR/cenacle
