@@ -43,7 +43,11 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Notifications through the phone's push distributor (Apache-2.0, ADR 0075).
+    implementation "org.unifiedpush.android:connector:3.3.6"
     testImplementation "junit:junit:$junitVersion"
+    // org.json is part of Android; unit tests on the JVM need the real one (public domain).
+    testImplementation "org.json:json:20260814"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

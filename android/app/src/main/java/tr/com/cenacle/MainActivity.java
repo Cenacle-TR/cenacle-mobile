@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 package tr.com.cenacle;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -22,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
+import org.unifiedpush.android.connector.UnifiedPush;
 
 public class MainActivity extends BridgeActivity {
 
@@ -57,6 +61,65 @@ public class MainActivity extends BridgeActivity {
         WebSettings settings = web.getSettings();
         settings.setUserAgentString(settings.getUserAgentString() + " CenacleMobile/" + version());
         bridge.setWebViewClient(new GuardedWebViewClient(bridge));
+        PushServiceImpl.createChannel(this);
+        open(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        open(intent);
+    }
+
+    /**
+     * Opens what a link from outside names: cenacle://open/<path>[?server=<host>]
+     * or the page of a notification, on a server the app has signed in to.
+     */
+    private void open(Intent intent) {
+        if (bridge == null || intent == null || intent.getData() == null) return;
+        String link = intent.getData().toString();
+        String scheme = intent.getData().getScheme();
+        String target = null;
+        if (SCHEME.equalsIgnoreCase(scheme)) {
+            if ("servers".equalsIgnoreCase(intent.getData().getHost())) {
+                bridge.getWebView().loadUrl(bridge.getLocalUrl() + "/?change");
+                return;
+            }
+            String host = AppLinks.serverHost(link);
+            String server = host != null ? Servers.byHost(this, host) : Servers.active(this);
+            target = AppLinks.target(link, server);
+        } else if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            String base = AppSignIn.base(link);
+            String server = base == null ? null : Servers.byHost(this, base.substring(base.indexOf("://") + 3));
+            target = server == null ? null : AppLinks.page(link, server);
+        }
+        if (target != null) bridge.getWebView().loadUrl(target);
+    }
+
+    /** A server's page finished loading: remember it and, signed in, its notifications. */
+    private void shown(String url) {
+        String origin = NavigationPolicy.origin(url);
+        if (origin == null || origin.equals(NavigationPolicy.origin(bridge.getLocalUrl()))) return;
+        String server = AppSignIn.base(url);
+        if (server == null) return;
+        if (Servers.token(server) == null) {
+            Push.forget(server);
+            return;
+        }
+        Servers.shown(this, server);
+        if (UnifiedPush.getDistributors(this).isEmpty()) return;
+        askForNotifications();
+        Push.ensure(this, server);
+    }
+
+    /** Android 13 and later ask once whether the app may notify. */
+    private void askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences prefs = getSharedPreferences("cenacle.app", MODE_PRIVATE);
+        if (prefs.getBoolean("asked_notifications", false)) return;
+        prefs.edit().putBoolean("asked_notifications", true).apply();
+        requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
     }
 
     @Override
@@ -84,12 +147,18 @@ public class MainActivity extends BridgeActivity {
         }
 
         @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            shown(url);
+        }
+
+        @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (!request.isForMainFrame()) return super.shouldOverrideUrlLoading(view, request);
             Uri url = request.getUrl();
             String target = url.toString();
             if (SCHEME.equalsIgnoreCase(url.getScheme())) {
-                if ("servers".equalsIgnoreCase(url.getHost())) view.loadUrl(bridge.getLocalUrl() + "/?change");
+                open(new Intent(Intent.ACTION_VIEW, url));
                 return true;
             }
             if (signIn(view, target)) return true;

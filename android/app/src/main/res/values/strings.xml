@@ -4,4 +4,6 @@
     <string name="title_activity_main">Cenacle</string>
     <string name="package_name">tr.com.cenacle</string>
     <string name="custom_url_scheme">tr.com.cenacle</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_messages_hint">Mentions, direct messages and calls from your Cenacle servers</string>
 </resources>

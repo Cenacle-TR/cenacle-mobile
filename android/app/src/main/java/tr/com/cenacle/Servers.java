@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+package tr.com.cenacle;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.webkit.CookieManager;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * The servers the app has signed in to and the one it shows, for links and
+ * notifications from outside. The pairing page keeps its own list of recent
+ * servers; this one only holds servers with a session.
+ */
+final class Servers {
+
+    private static final String PREFS = "cenacle.servers";
+    private static final String KNOWN = "known";
+    private static final String ACTIVE = "active";
+
+    private Servers() {}
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** Records that server is shown (and signed in to). */
+    static void shown(Context context, String server) {
+        Set<String> known = new LinkedHashSet<>(prefs(context).getStringSet(KNOWN, new LinkedHashSet<>()));
+        known.add(server);
+        prefs(context).edit().putStringSet(KNOWN, known).putString(ACTIVE, server).apply();
+    }
+
+    static String active(Context context) {
+        return prefs(context).getString(ACTIVE, null);
+    }
+
+    /** The known server with this host, or null. */
+    static String byHost(Context context, String host) {
+        for (String s : prefs(context).getStringSet(KNOWN, new LinkedHashSet<>())) {
+            if (hostOf(s).equals(host.toLowerCase(Locale.ROOT))) return s;
+        }
+        return null;
+    }
+
+    /** host[:port] of a server as AppSignIn.base writes it. */
+    private static String hostOf(String server) {
+        return server.substring(server.indexOf("://") + 3).toLowerCase(Locale.ROOT);
+    }
+
+    /** The session token in the web view's cookie for server, or null when signed out. */
+    static String token(String server) {
+        String cookies = CookieManager.getInstance().getCookie(server);
+        return sessionToken(cookies, server.toLowerCase(Locale.ROOT).startsWith("https:"));
+    }
+
+    static String sessionToken(String cookieHeader, boolean secure) {
+        if (cookieHeader == null) return null;
+        String name = secure ? "__Host-cenacle_session" : "cenacle_session";
+        for (String part : cookieHeader.split(";")) {
+            String p = part.trim();
+            if (p.startsWith(name + "=")) {
+                String v = p.substring(name.length() + 1);
+                return v.isEmpty() ? null : v;
+            }
+        }
+        return null;
+    }
+}

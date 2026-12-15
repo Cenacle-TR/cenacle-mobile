@@ -27,8 +27,14 @@ the web view holds the chat session cookie, and needs Android 8.0 and Android Sy
 or later. On iOS, WKWebView offers the bridge to every page it loads; the navigation guard keeps
 tapped links out of it.
 
-Status: Android is being finished for the Play Store (1.1): push notifications, deep links and
-release signing come next. The iOS project has the scaffold only; the app's sign-in is ported
+Push notifications use [UnifiedPush](https://unifiedpush.org) (ADR 0075), not Firebase: with a
+distributor on the phone (for example ntfy), the app subscribes its endpoint with the server's
+own Web Push, and messages arrive encrypted to keys only the app holds. Without a distributor
+the app works and does not ask for the notification permission. A notification opens its page
+of the server that sent it, and `cenacle://open/<path>[?server=<host>]` links (the desktop
+app's) open a page of a server the app knows.
+
+Status: Android is being finished for the Play Store (1.1). The iOS project has the scaffold only; the app's sign-in is ported
 to it when it is built on macOS.
 
 ## Build an Android debug APK
