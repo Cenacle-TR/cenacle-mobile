@@ -102,8 +102,9 @@ public class MainActivity extends BridgeActivity {
         if (origin == null || origin.equals(NavigationPolicy.origin(bridge.getLocalUrl()))) return;
         String server = AppSignIn.base(url);
         if (server == null) return;
+        if (!Servers.known(this, server)) return;
         if (Servers.token(server) == null) {
-            Push.forget(server);
+            Push.signedOut(this, server);
             return;
         }
         Servers.shown(this, server);
@@ -236,9 +237,16 @@ public class MainActivity extends BridgeActivity {
                     view.loadUrl(p.server + "/signin?error=failed");
                     return;
                 }
+                String cookie = AppSignIn.sessionCookie(p.server, token, expires);
+                if (cookie == null) {
+                    view.loadUrl(p.server + "/signin?error=failed");
+                    return;
+                }
                 CookieManager cookies = CookieManager.getInstance();
-                cookies.setCookie(p.server, AppSignIn.sessionCookie(p.server, token, expires), (ok) -> {
+                cookies.setCookie(p.server, cookie, (ok) -> {
                     cookies.flush();
+                    // Only a server the app signed in to becomes a server of the app.
+                    if (ok) Servers.signedIn(this, p.server);
                     view.loadUrl(p.server + (ok ? p.returnTo : "/signin?error=failed"));
                 });
             });

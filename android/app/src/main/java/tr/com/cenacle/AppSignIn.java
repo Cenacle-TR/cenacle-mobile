@@ -87,6 +87,8 @@ final class AppSignIn {
      * __Host-cenacle_session over https, cenacle_session on a local http server.
      */
     static String sessionCookie(String server, String token, String expiresAt) {
+        // The server's tokens are base64url; anything else would add to the cookie.
+        if (token == null || !token.matches("[A-Za-z0-9_-]{16,128}")) return null;
         boolean secure = server.toLowerCase(Locale.ROOT).startsWith("https:");
         StringBuilder c = new StringBuilder(secure ? "__Host-cenacle_session=" : "cenacle_session=");
         c.append(token).append("; Path=/; HttpOnly; SameSite=Lax");

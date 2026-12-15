@@ -67,6 +67,10 @@ final class AppLinks {
             return null;
         }
         if (path.startsWith("//") || path.startsWith("/\\") || API.matcher(path).matches()) return null;
+        // The web view resolves "." and ".." before it asks ("/x/../api" is "/api"): refuse them.
+        for (String segment : path.split("[/\\\\]")) {
+            if (segment.equals(".") || segment.equals("..")) return null;
+        }
         return url;
     }
 

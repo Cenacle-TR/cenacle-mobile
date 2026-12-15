@@ -70,6 +70,16 @@ final class Push {
         }
     }
 
+    /**
+     * Signed out of server: stop its notifications on this phone too and take
+     * the ones still shown away, so no message text stays behind.
+     */
+    static void signedOut(Context context, String server) {
+        forget(server);
+        UnifiedPush.unregister(context, server);
+        PushServiceImpl.clear(context, server);
+    }
+
     /** The server's VAPID key, or null when it has no web push (or the session ended). */
     private static String publicKey(String server, String token) {
         try {

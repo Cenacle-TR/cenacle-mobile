@@ -25,11 +25,23 @@ final class Servers {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Records that server is shown (and signed in to). */
-    static void shown(Context context, String server) {
+    /** Records that the app signed in to server (its own code exchange). */
+    static void signedIn(Context context, String server) {
         Set<String> known = new LinkedHashSet<>(prefs(context).getStringSet(KNOWN, new LinkedHashSet<>()));
         known.add(server);
         prefs(context).edit().putStringSet(KNOWN, known).putString(ACTIVE, server).apply();
+    }
+
+    /**
+     * Records that server is shown. Only servers the app signed in to count:
+     * a site a page leads to does not become a server of the app.
+     */
+    static void shown(Context context, String server) {
+        if (known(context, server)) prefs(context).edit().putString(ACTIVE, server).apply();
+    }
+
+    static boolean known(Context context, String server) {
+        return prefs(context).getStringSet(KNOWN, new LinkedHashSet<>()).contains(server);
     }
 
     static String active(Context context) {

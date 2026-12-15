@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.service.notification.StatusBarNotification;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import java.nio.charset.StandardCharsets;
@@ -57,12 +58,14 @@ public class PushServiceImpl extends PushService {
         final String body;
         final String tag;
         final String link;
+        final String server;
 
-        Note(String title, String body, String tag, String link) {
+        Note(String title, String body, String tag, String link, String server) {
             this.title = title;
             this.body = body;
             this.tag = tag;
             this.link = link;
+            this.server = server;
         }
 
         /** The server's payload ({title, body, url, tag}); null when it names nothing to show. */
@@ -76,7 +79,8 @@ public class PushServiceImpl extends PushService {
                     clip(title, 200),
                     clip(p.optString("body", ""), 1000),
                     clip(p.optString("tag", ""), 100),
-                    page == null ? server + "/" : page
+                    page == null ? server + "/" : page,
+                    server
                 );
             } catch (Exception e) {
                 return null;
@@ -99,6 +103,14 @@ public class PushServiceImpl extends PushService {
         context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
+    /** Takes away the notifications of server still shown. */
+    static void clear(Context context, String server) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        for (StatusBarNotification n : manager.getActiveNotifications()) {
+            if (server.equals(n.getNotification().getGroup())) manager.cancel(n.getTag(), n.getId());
+        }
+    }
+
     private static void show(Context context, Note note) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -119,6 +131,9 @@ public class PushServiceImpl extends PushService {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            // Which server sent it, and the group sign-out clears.
+            .setSubText(Uri.parse(note.server).getHost())
+            .setGroup(note.server)
             .setContentIntent(tap);
         try {
             NotificationManagerCompat.from(context).notify(note.tag.isEmpty() ? null : note.tag, id, b.build());

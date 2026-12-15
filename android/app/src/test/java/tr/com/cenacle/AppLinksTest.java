@@ -31,6 +31,11 @@ public class AppLinksTest {
         assertNull(AppLinks.page("https://evil.example/c/1", SERVER));
         assertEquals(SERVER + "/c/1", AppLinks.page(SERVER + "/c/1", SERVER));
         assertNull(AppLinks.page(SERVER + "/ws", SERVER));
+        // The web view resolves dot segments before it asks.
+        assertNull(AppLinks.target("cenacle://open/x/../api/session", SERVER));
+        assertNull(AppLinks.target("cenacle://open/x/%2e%2e/ws", SERVER));
+        assertNull(AppLinks.page(SERVER + "/c/./../api/me", SERVER));
+        assertEquals(SERVER + "/c/1.2", AppLinks.page(SERVER + "/c/1.2", SERVER));
     }
 
     @Test

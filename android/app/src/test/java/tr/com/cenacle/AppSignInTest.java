@@ -56,13 +56,19 @@ public class AppSignInTest {
 
     @Test
     public void setsTheCookieTheServerWould() {
-        String c = AppSignIn.sessionCookie(SERVER, "tok", "2026-12-16T10:00:00.123456789Z");
-        assertTrue(c, c.startsWith("__Host-cenacle_session=tok; Path=/; HttpOnly; SameSite=Lax; Secure"));
+        String c = AppSignIn.sessionCookie(SERVER, "Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9", "2026-12-16T10:00:00.123456789Z");
+        assertTrue(c, c.startsWith("__Host-cenacle_session=Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9; Path=/; HttpOnly; SameSite=Lax; Secure"));
         assertTrue(c, c.endsWith("; Expires=Wed, 16 Dec 2026 10:00:00 GMT"));
         assertEquals(
-            "cenacle_session=tok; Path=/; HttpOnly; SameSite=Lax",
-            AppSignIn.sessionCookie("http://localhost:8180", "tok", "")
+            "cenacle_session=Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9; Path=/; HttpOnly; SameSite=Lax",
+            AppSignIn.sessionCookie("http://localhost:8180", "Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9_Ab9", "")
         );
+    }
+
+    @Test
+    public void refusesATokenThatWouldAddToTheCookie() {
+        assertNull(AppSignIn.sessionCookie(SERVER, "x; Domain=evil.example", ""));
+        assertNull(AppSignIn.sessionCookie(SERVER, "", ""));
     }
 
     @Test
