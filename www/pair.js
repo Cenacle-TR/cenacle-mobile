@@ -174,4 +174,12 @@
     }
   }
   showRecent();
+
+  // On launch the app opens the server it last used; cenacle://servers (Change
+  // server, in the server's pages) comes here with ?change to choose another.
+  const last = recent()[0];
+  if (last && !new URLSearchParams(location.search).has('change')) {
+    $('address').value = last;
+    void connect(last);
+  }
 })();

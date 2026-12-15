@@ -7,24 +7,33 @@
 
 A [Capacitor](https://capacitorjs.com) app for Android and iOS. It opens on a pairing page:
 people enter their organization's Cenacle server address, the app checks that it answers as
-Cenacle (`/api/meta`) and then opens that server's web app, as the desktop app does. Sign-in,
-data and updates come from the server; the app holds only the list of recent servers.
+Cenacle (`/api/meta`) and then opens that server's web app, as the desktop app does. Data and
+updates come from the server; the app holds the list of recent servers and, on launch, opens
+the one used last. *Change server* (in Settings and on the sign-in page) goes back to the
+pairing page through `cenacle://servers`.
+
+Signing in works like the desktop app's (ADR 0074): when the server's page goes to
+`/api/auth/login`, the app adds the PKCE challenge of a verifier only it knows, exchanges the
+one-time code where the sign-in ends and puts the session into the web view's session cookie.
+That session belongs to the app, so it keeps working when the administrators turn the web app
+off. The pages never see the token.
 
 Only the app's own pairing page reaches Capacitor's native bridge: `server.allowNavigation` is
 empty, so the server's pages run as plain web pages. The server's pages and its sign-in (Cenacle
 ID and an organization's own provider, reached by redirect) stay in the app; a link someone taps
 to another site opens in the system browser (`NavigationPolicy` on Android, `NavigationGuard` on
 iOS). On Android the app keeps nothing in device or cloud backups (`allowBackup="false"`), since
-the web view holds the chat session cookie, and needs Android System WebView 120 or later.
-On iOS, WKWebView offers the bridge to every page it loads; the navigation guard keeps tapped
-links out of it.
+the web view holds the chat session cookie, and needs Android 8.0 and Android System WebView 120
+or later. On iOS, WKWebView offers the bridge to every page it loads; the navigation guard keeps
+tapped links out of it.
 
-Status: a working scaffold. Push notifications, deep links, switching servers from inside the
-app and store releases come with the mobile release (1.1).
+Status: Android is being finished for the Play Store (1.1): push notifications, deep links and
+release signing come next. The iOS project has the scaffold only; the app's sign-in is ported
+to it when it is built on macOS.
 
 ## Build an Android debug APK
 
-Needs JDK 21 and the Android SDK command-line tools (platform 36, build-tools 35).
+Needs JDK 21 and the Android SDK command-line tools (platform 37.0).
 
 ```sh
 export JAVA_HOME=/opt/jdk-21 ANDROID_HOME=/opt/android-sdk
@@ -43,6 +52,12 @@ with Xcode: `pnpm --filter @cenacle/mobile sync`, then open `mobile/ios/App/App.
 ## Icons, splash screens and version
 
 `pnpm --filter @cenacle/mobile assets` renders the launcher icons and splash screens from
-`web/public/brand` and sets the version from `package.json` (versionCode =
-major·10⁶ + minor·10³ + patch). Run it when the logo or the version changes and commit the
-results.
+`web/public/brand` and copies the version into the Xcode project. Run it when the logo or the
+version changes and commit the results. The Android build reads the version from
+`package.json` itself (versionCode = major·10⁶ + minor·10³ + patch).
+
+## Tests
+
+```sh
+cd mobile/android && ./gradlew testDebugUnitTest
+```
