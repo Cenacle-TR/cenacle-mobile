@@ -3,7 +3,7 @@
 // Renders the mobile app's icons and splash screens from the brand files
 // (web/public/brand) and sets the app version from package.json. Run when the
 // logo or the version changes (`pnpm assets`); the outputs are committed.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
@@ -81,6 +81,22 @@ writeFileSync(
 );
 for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'])
   writeFileSync(join(ios, 'Splash.imageset', name), png(tile(2732, 2732, 0.16), 2732));
+
+// The Play Store listing: the 512 px icon (Google rounds it) and the 1024×500 feature
+// graphic, the lockup on the icon's ground.
+const play = join(root, 'android', 'fastlane', 'metadata', 'android');
+const lockup = readFileSync(join(brand, 'cenacle-lockup-onblack.svg'), 'utf8');
+const lockupBox = lockup.match(/viewBox="([^"]+)"/)[1];
+const lockupInner = lockup.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const [, , lw, lh] = lockupBox.split(/\s+/).map(Number);
+const featureWidth = 520;
+const featureHeight = (featureWidth * lh) / lw;
+const feature = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500"><rect width="1024" height="500" fill="${GROUND}"/><svg x="${(1024 - featureWidth) / 2}" y="${(500 - featureHeight) / 2}" width="${featureWidth}" height="${featureHeight}" viewBox="${lockupBox}">${lockupInner}</svg></svg>`;
+for (const locale of readdirSync(play)) {
+  mkdirSync(join(play, locale, 'images'), { recursive: true });
+  writeFileSync(join(play, locale, 'images', 'icon.png'), png(tile(512, 512, 0.5), 512));
+  writeFileSync(join(play, locale, 'images', 'featureGraphic.png'), png(feature, 1024));
+}
 
 // The version: 0.37.1 → 0.37.1 (37001: major·10⁶ + minor·10³ + patch). Android reads it
 // from package.json when it builds; the Xcode project keeps a copy.

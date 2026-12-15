@@ -58,7 +58,8 @@ keystore file), `CENACLE_ANDROID_KEYSTORE_PASSWORD` and `CENACLE_ANDROID_KEY_ALI
 and unsigned otherwise; the release pipeline signs with the upload key (job
 `mobile-android`, docs/operations/ci.md). The store listing's texts are in
 `android/fastlane/metadata/android/` (English and Turkish), in the layout the Play Store's
-tools and F-Droid read.
+tools and F-Droid read; `pnpm --filter @cenacle/mobile assets` also renders its icon and
+feature graphic there.
 
 What the app sends, for the Play Console's data safety form: everything goes to the
 organization's server the person adds (sign-in, messages, files, the push subscription) and
