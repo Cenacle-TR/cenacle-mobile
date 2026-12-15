@@ -82,17 +82,11 @@ writeFileSync(
 for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'])
   writeFileSync(join(ios, 'Splash.imageset', name), png(tile(2732, 2732, 0.16), 2732));
 
-// The version: 0.37.1 → versionName 0.37.1, versionCode 37001 (major·10⁶ + minor·10³ + patch).
+// The version: 0.37.1 → 0.37.1 (37001: major·10⁶ + minor·10³ + patch). Android reads it
+// from package.json when it builds; the Xcode project keeps a copy.
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const [major, minor, patch] = version.split(/[.-]/).map(Number);
 const code = major * 1_000_000 + minor * 1_000 + patch;
-const gradle = join(root, 'android', 'app', 'build.gradle');
-writeFileSync(
-  gradle,
-  readFileSync(gradle, 'utf8')
-    .replace(/versionCode \d+/, `versionCode ${code}`)
-    .replace(/versionName "[^"]*"/, `versionName "${version}"`),
-);
 const pbx = join(root, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj');
 writeFileSync(
   pbx,
