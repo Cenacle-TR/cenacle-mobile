@@ -29,8 +29,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing (the Play Store's upload key) from the environment, never from the
+    // repository; without it release builds come out unsigned.
+    def keystore = System.getenv('CENACLE_ANDROID_KEYSTORE')
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('CENACLE_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('CENACLE_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('CENACLE_ANDROID_KEY_PASSWORD') ?: System.getenv('CENACLE_ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    // The dependency list Google signs into APKs is left out (F-Droid and reproducible
+    // builds); the bundle for the Play Store keeps it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
     buildTypes {
         release {
+            if (keystore) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -54,11 +74,3 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
-}
