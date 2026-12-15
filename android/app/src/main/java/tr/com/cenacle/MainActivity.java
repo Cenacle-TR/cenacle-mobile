@@ -163,7 +163,20 @@ public class MainActivity extends BridgeActivity {
                 return true;
             }
             if (signIn(view, target)) return true;
-            switch (NavigationPolicy.decide(bridge.getLocalUrl(), view.getUrl(), target, request.isRedirect(), request.hasGesture())) {
+            String current = view.getUrl();
+            String server = current == null ? null : AppSignIn.base(current);
+            String to = NavigationPolicy.origin(target);
+            if (request.isRedirect() && server != null && to != null && !to.equals(NavigationPolicy.origin(current))) {
+                // A redirect from the server during its sign-in names its sign-in site.
+                Pending p = pending;
+                if ((p != null && p.server.equals(server)) || Servers.known(view.getContext(), server)) {
+                    Servers.addSignInSite(view.getContext(), server, to);
+                }
+            }
+            boolean signInSite = server != null && Servers.known(view.getContext(), server)
+                    && Servers.signInSite(view.getContext(), server, to);
+            switch (NavigationPolicy.decide(bridge.getLocalUrl(), current, target, request.isRedirect(), request.hasGesture(),
+                    signInSite)) {
                 case STAY:
                     return false;
                 case BROWSER:

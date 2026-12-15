@@ -12,7 +12,7 @@ public class NavigationPolicyTest {
     private static final String SERVER = "https://chat.example.com/c/general";
 
     private static Decision decide(String current, String target, boolean redirect, boolean gesture) {
-        return NavigationPolicy.decide(LOCAL, current, target, redirect, gesture);
+        return NavigationPolicy.decide(LOCAL, current, target, redirect, gesture, false);
     }
 
     @Test
@@ -34,6 +34,15 @@ public class NavigationPolicyTest {
         assertEquals(Decision.BROWSER, decide(SERVER, "https://evil.example/", false, true));
         assertEquals(Decision.BROWSER, decide(SERVER, "http://chat.example.com:8080/", false, true));
         assertEquals(Decision.BROWSER, decide("https://id.example.com/account", "https://evil.example/", false, true));
+    }
+
+    @Test
+    public void theServersSignOutPageStaysInTheApp() {
+        // The page goes to Cenacle ID's sign-out by script just after a tap.
+        String end = "https://id.example.com/session/end?post_logout_redirect_uri=https%3A%2F%2Fchat.example.com%2Fsignin";
+        assertEquals(Decision.STAY, NavigationPolicy.decide(LOCAL, SERVER, end, false, true, true));
+        // A link to a site the server never sent the app to still opens in the browser.
+        assertEquals(Decision.BROWSER, NavigationPolicy.decide(LOCAL, SERVER, end, false, true, false));
     }
 
     @Test

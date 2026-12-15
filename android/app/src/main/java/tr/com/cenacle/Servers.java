@@ -56,6 +56,21 @@ final class Servers {
         return null;
     }
 
+    /**
+     * Records that server sent the app to origin by redirect while the app
+     * signed in to it: its Cenacle ID, or the organization's provider.
+     */
+    static void addSignInSite(Context context, String server, String origin) {
+        String key = "sign-in:" + server;
+        Set<String> sites = new LinkedHashSet<>(prefs(context).getStringSet(key, new LinkedHashSet<>()));
+        if (sites.add(origin)) prefs(context).edit().putStringSet(key, sites).apply();
+    }
+
+    /** Whether origin (as NavigationPolicy.origin writes it) is a sign-in site of server. */
+    static boolean signInSite(Context context, String server, String origin) {
+        return origin != null && prefs(context).getStringSet("sign-in:" + server, new LinkedHashSet<>()).contains(origin);
+    }
+
     /** Whether the app has turned on server's push setting once (see Push). */
     static boolean pushTurnedOn(Context context, String server) {
         return prefs(context).getBoolean("push-on:" + server, false);
