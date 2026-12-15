@@ -9,7 +9,7 @@ A [Capacitor](https://capacitorjs.com) app for Android and iOS. It opens on a pa
 people enter their organization's Cenacle server address, the app checks that it answers as
 Cenacle (`/api/meta`) and then opens that server's web app, as the desktop app does. Data and
 updates come from the server; the app holds the list of recent servers and, on launch, opens
-the one used last. *Change server* (in Settings and on the sign-in page) goes back to the
+the one used last. _Change server_ (in Settings and on the sign-in page) goes back to the
 pairing page through `cenacle://servers`.
 
 Signing in works like the desktop app's (ADR 0074): when the server's page goes to
