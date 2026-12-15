@@ -31,6 +31,19 @@ public class PushTest {
     }
 
     @Test
+    public void turnsOnlyPushOnInTheServersOwnPrefs() throws Exception {
+        String on = Push.withPushOn(new org.json.JSONObject("{\"prefs\":{\"push\":false,\"volume\":40},\"push_public_key\":\"K\"}"));
+        org.json.JSONObject prefs = new org.json.JSONObject(on);
+        assertEquals(true, prefs.getBoolean("push"));
+        assertEquals(40, prefs.getInt("volume"));
+        assertEquals(2, prefs.length());
+        assertNull(Push.withPushOn(new org.json.JSONObject("{\"prefs\":{\"push\":true}}")));
+        assertNull(Push.withPushOn(new org.json.JSONObject("{}")));
+        // A server before push had no field: it is off, so the app turns it on.
+        assertEquals(true, new org.json.JSONObject(Push.withPushOn(new org.json.JSONObject("{\"prefs\":{}}"))).getBoolean("push"));
+    }
+
+    @Test
     public void takesTheSessionFromTheCookie() {
         assertEquals("tok", Servers.sessionToken("a=b; __Host-cenacle_session=tok; c=d", true));
         assertNull(Servers.sessionToken("cenacle_session=tok", true));

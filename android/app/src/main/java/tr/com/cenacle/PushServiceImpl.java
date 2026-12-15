@@ -28,7 +28,7 @@ public class PushServiceImpl extends PushService {
     public void onNewEndpoint(PushEndpoint endpoint, String instance) {
         // Only encrypted Web Push: without keys the server could not send to it anyway.
         if (endpoint.getPubKeySet() == null || !endpoint.getUrl().startsWith("https://")) return;
-        Push.subscribe(instance, endpoint.getUrl(), endpoint.getPubKeySet().getPubKey(), endpoint.getPubKeySet().getAuth());
+        Push.subscribe(this, instance,endpoint.getUrl(), endpoint.getPubKeySet().getPubKey(), endpoint.getPubKeySet().getAuth());
     }
 
     @Override

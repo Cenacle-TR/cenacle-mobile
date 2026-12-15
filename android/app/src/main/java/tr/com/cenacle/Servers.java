@@ -44,6 +44,15 @@ final class Servers {
         return null;
     }
 
+    /** Whether the app has turned on server's push setting once (see Push). */
+    static boolean pushTurnedOn(Context context, String server) {
+        return prefs(context).getBoolean("push-on:" + server, false);
+    }
+
+    static void setPushTurnedOn(Context context, String server) {
+        prefs(context).edit().putBoolean("push-on:" + server, true).apply();
+    }
+
     /** host[:port] of a server as AppSignIn.base writes it. */
     private static String hostOf(String server) {
         return server.substring(server.indexOf("://") + 3).toLowerCase(Locale.ROOT);

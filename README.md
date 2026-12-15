@@ -29,8 +29,11 @@ tapped links out of it.
 
 Push notifications use [UnifiedPush](https://unifiedpush.org) (ADR 0075), not Firebase: with a
 distributor on the phone (for example ntfy), the app subscribes its endpoint with the server's
-own Web Push, and messages arrive encrypted to keys only the app holds. Without a distributor
-the app works and does not ask for the notification permission. A notification opens its page
+own Web Push, and messages arrive encrypted to keys only the app holds. The server needs web
+push turned on (`CENACLE_WEB_PUSH=true`); the first subscription turns on the person's push
+setting, and the app drops its live connection while in the background so that the server
+sends push. Without a distributor the app works and does not ask for the notification
+permission. A notification opens its page
 of the server that sent it, and `cenacle://open/<path>[?server=<host>]` links (the desktop
 app's) open a page of a server the app knows.
 

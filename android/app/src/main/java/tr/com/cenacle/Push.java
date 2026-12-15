@@ -82,18 +82,42 @@ final class Push {
     }
 
     /** Hands a new endpoint of server's registration to the server. */
-    static void subscribe(String server, String endpoint, String p256dh, String auth) {
+    static void subscribe(Context context, String server, String endpoint, String p256dh, String auth) {
         String token = Servers.token(server);
         if (token == null) return;
+        Context app = context.getApplicationContext();
         NETWORK.execute(() -> {
             try {
                 JSONObject keys = new JSONObject().put("p256dh", p256dh).put("auth", auth);
                 JSONObject body = new JSONObject().put("endpoint", endpoint).put("keys", keys);
                 request(server, token, "POST", "/api/me/push-subscriptions", body.toString());
+                turnOnOnce(app, server, token);
             } catch (Exception ignored) {
                 // Tried again at the next start.
             }
         });
+    }
+
+    /**
+     * Turns on the person's "notify me when Cenacle is closed" setting the first
+     * time this phone subscribes to server. The setting is off until someone
+     * turns it on, and its switch belongs to browsers (a web view has no Push
+     * API, so the app never shows it): allowing the app's notifications is the
+     * person's choice here. Once only, so turning it off later is respected.
+     */
+    private static void turnOnOnce(Context context, String server, String token) throws Exception {
+        if (Servers.pushTurnedOn(context, server)) return;
+        JSONObject settings = new JSONObject(request(server, token, "GET", "/api/me/notifications", null));
+        String prefs = withPushOn(settings);
+        if (prefs != null) request(server, token, "PUT", "/api/me/notifications", prefs);
+        Servers.setPushTurnedOn(context, server);
+    }
+
+    /** The settings' prefs with push on, or null when push is already on (or there are none). */
+    static String withPushOn(JSONObject settings) throws org.json.JSONException {
+        JSONObject prefs = settings.optJSONObject("prefs");
+        if (prefs == null || prefs.optBoolean("push", false)) return null;
+        return prefs.put("push", true).toString();
     }
 
     /** One call of the server's API with the app's session; the response body, or an IOException. */
